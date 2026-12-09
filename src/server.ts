@@ -3,13 +3,14 @@ import Database from 'better-sqlite3';
  
 const app = express();
 const PORTA = 3000;
-const db = new Database('escola.db');
+const db = new Database('biblioteca.db');
  
 db.exec(`
-  CREATE TABLE IF NOT EXISTS produtos (
+  CREATE TABLE IF NOT EXISTS livros (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,
-    preco REAL NOT NULL CHECK (preco > 0),
+    autor TEXT NOT NULL,
+    ano_publicação INTEGER,
     quantidade INTEGER NOT NULL CHECK (quantidade >= 0)
   );
 `);
@@ -17,25 +18,26 @@ db.exec(`
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static('public'));
  
-app.post('/produtos', (req: Request, res: Response) => {
+app.post('/livros', (req: Request, res: Response) => {
   const nome = String(req.body.nome ?? '').trim();
-  const preco = Number(req.body.preco);
+  const autor = String(req.body.autor ?? '').trim();
+  const ano_publicação = Number(req.body.ano_publicação);
   const quantidade = Number(req.body.quantidade);
  
-  if (!nome || !Number.isFinite(preco) || preco <= 0 ||
+  if (!nome || !autor || !ano_publicação ||
       !Number.isInteger(quantidade) || quantidade < 0) {
     return res.status(400).send('Dados inválidos. Volte e confira o formulário.');
   }
  
   const inserir = db.prepare(`
-    INSERT INTO produtos (nome, preco, quantidade)
-    VALUES (?, ?, ?)
+    INSERT INTO produtos (nome, autor, ano_publicação, quantidade)
+    VALUES (?, ?, ?, ?)
   `);
-  inserir.run(nome, preco, quantidade);
-  return res.send('Produto cadastrado! <a href="/cadastro.html">Voltar</a>');
+  inserir.run(nome, autor, ano_publicação, quantidade);
+  return res.send('Livro cadastrado! <a href="/cadastro.html">Voltar</a>');
 });
  
-app.get('/produtos', (_req: Request, res: Response) => {
+app.get('/livros', (_req: Request, res: Response) => {
   const produtos = db.prepare(
     'SELECT * FROM produtos ORDER BY nome'
   ).all() as { id: number; nome: string; preco: number; quantidade: number }[];
