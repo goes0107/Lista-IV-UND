@@ -7,6 +7,6 @@ const tabelas = db.prepare(`
 console.log('Tabelas encontradas:', tabelas);
 
 const inserir = db.prepare(
-  'INSERT INTO alunos (nome, email) VALUES (?, ?)'
+  'INSERT INTO livros (titulo, autor, ano_publicacao, quantidade) VALUES (?, ?, ?, ?)'
 );
-inserir.run('vt duarte', 'vt@gmail.com');
+inserir.run('Diario de um Banana', 'Jeff Kinney', 2007, 10);

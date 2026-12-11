@@ -7,9 +7,9 @@ const db = new Database('biblioteca.db');
 db.exec(`
   CREATE TABLE IF NOT EXISTS livros (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nome TEXT NOT NULL,
+    titulo TEXT NOT NULL,
     autor TEXT NOT NULL,
-    ano_publicação INTEGER,
+    ano_publicacao INTEGER NOT NULL CHECK (ano_publicacao >= 0),
     quantidade INTEGER NOT NULL CHECK (quantidade >= 0)
   );
 `);
